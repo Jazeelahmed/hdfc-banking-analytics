@@ -2,9 +2,9 @@
 
 
 
-Student: YOUR NAME
+Student: jazeel ahmed
 
-Course/Batch: YOUR COURSE
+Course/Batch: BCA 
 
 
 
