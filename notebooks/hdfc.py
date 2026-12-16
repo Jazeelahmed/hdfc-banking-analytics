@@ -67,6 +67,10 @@ else:
 
 @st.cache_resource(show_spinner="Loading 11 lakh transactions...")
 def load():
+    small = HERE / "data.csv.gz"
+    if small.exists():
+        return pd.read_csv(small, dtype={c: "category" for c in
+            ["month", "direction", "channel", "category", "segment"]})
     con = sqlite3.connect(DB)
     df = pd.read_sql("""SELECT substr(t.txn_date,1,7) AS month, t.amount_inr AS amount,
         t.direction, t.channel, t.merchant_category AS category, c.segment,
@@ -79,7 +83,7 @@ def load():
     return df
 
 
-if DB is None:
+if DB is None and not (HERE / "data.csv.gz").exists():
     st.error("hdfc.db kittiyilla. data/raw/hdfc.db il vekkuka.")
     st.stop()
 
@@ -109,7 +113,7 @@ def show(fig, data):
         return
     fig.update_layout(template="plotly_white", font_color="#14213d", title_font_color=NAVY,
                       margin=dict(l=10, r=10, t=50, b=10))
-    st.plotly_chart(fig, use_container_width=True, theme=None)
+    st.plotly_chart(fig, use_container_width=True, theme=None, key=f"chart_{hash(fig.to_json())}")
 
 
 M = ("month", "Month", months)
